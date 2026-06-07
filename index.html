@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- Caricamento di tutte le classi necessarie -->
+    <script src="js/Environment.js"></script> <!-- gestisce griglia e ostacoli -->
+    <script src="js/Obstacle.js"></script> <!-- definisce gli ostacoli -->
+    <script src="js/Automaton.js"></script> <!-- algoritmo A* -->
+    <script src="js/State.js"></script> <!-- nodi/stati per A* -->
+    <script src="js/GameArea.js"></script> <!-- canvas di gioco -->
+    <script src="js/Component.js"></script> <!-- oggetti grafici da disegnare -->
+    <script src="js/Player.js"></script>
+    <link rel="stylesheet" href="stlyle.css">
+</head>
+
+<body>
+        <div id="ui">SCORE: 0</div>
+    <script>
+        let env = new Environment(32, 32);
+            let score=0;
+
+
+        // === PERIMETRO ESTERNO ===
+        env.addObstacle(new Obstacle(0, 0, 32, 1));   // sopra
+        env.addObstacle(new Obstacle(0, 31, 32, 1));  // sotto
+        env.addObstacle(new Obstacle(0, 0, 1, 32));   // sinistra
+        env.addObstacle(new Obstacle(31, 0, 1, 32));  // destra
+
+        // === ANGOLO ALTO SINISTRA ===
+        env.addObstacle(new Obstacle(2, 2, 5, 1));
+        env.addObstacle(new Obstacle(2, 2, 1, 5));
+        env.addObstacle(new Obstacle(2, 6, 3, 1));
+        env.addObstacle(new Obstacle(4, 3, 1, 4));
+
+        // === ANGOLO ALTO DESTRA ===
+        env.addObstacle(new Obstacle(25, 2, 5, 1));
+        env.addObstacle(new Obstacle(29, 2, 1, 5));
+        env.addObstacle(new Obstacle(27, 6, 3, 1));
+        env.addObstacle(new Obstacle(27, 3, 1, 4));
+
+        // === ANGOLO BASSO SINISTRA ===
+        env.addObstacle(new Obstacle(2, 29, 5, 1));
+        env.addObstacle(new Obstacle(2, 25, 1, 5));
+        env.addObstacle(new Obstacle(2, 25, 3, 1));
+        env.addObstacle(new Obstacle(4, 25, 1, 4));
+
+        // === ANGOLO BASSO DESTRA ===
+        env.addObstacle(new Obstacle(25, 29, 5, 1));
+        env.addObstacle(new Obstacle(29, 25, 1, 5));
+        env.addObstacle(new Obstacle(27, 25, 3, 1));
+        env.addObstacle(new Obstacle(27, 25, 1, 4));
+
+        // === BLOCCHI CENTRALI IN ALTO ===
+        env.addObstacle(new Obstacle(8, 2, 6, 1));
+        env.addObstacle(new Obstacle(18, 2, 6, 1));
+        env.addObstacle(new Obstacle(8, 2, 1, 4));
+        env.addObstacle(new Obstacle(13, 2, 1, 4));
+        env.addObstacle(new Obstacle(18, 2, 1, 4));
+        env.addObstacle(new Obstacle(23, 2, 1, 4));
+
+        // === BLOCCHI LATERALI MEDI ===
+        env.addObstacle(new Obstacle(2, 10, 5, 1));
+        env.addObstacle(new Obstacle(2, 14, 5, 1));
+        env.addObstacle(new Obstacle(2, 10, 1, 5));
+
+        env.addObstacle(new Obstacle(25, 10, 5, 1));
+        env.addObstacle(new Obstacle(25, 14, 5, 1));
+        env.addObstacle(new Obstacle(30, 10, 1, 5));
+
+        // === CASA FANTASMI (centro) ===
+        env.addObstacle(new Obstacle(12, 13, 8, 1));
+        env.addObstacle(new Obstacle(12, 13, 1, 6));
+        env.addObstacle(new Obstacle(19, 13, 1, 6));
+        env.addObstacle(new Obstacle(12, 18, 3, 1));
+        env.addObstacle(new Obstacle(17, 18, 3, 1));
+
+        // === BLOCCHI CENTRO ALTI ===
+        env.addObstacle(new Obstacle(8, 8, 4, 1));
+        env.addObstacle(new Obstacle(20, 8, 4, 1));
+        env.addObstacle(new Obstacle(8, 8, 1, 4));
+        env.addObstacle(new Obstacle(11, 8, 1, 4));
+        env.addObstacle(new Obstacle(20, 8, 1, 4));
+        env.addObstacle(new Obstacle(23, 8, 1, 4));
+
+        // === BLOCCHI CENTRO BASSI ===
+        env.addObstacle(new Obstacle(8, 20, 4, 1));
+        env.addObstacle(new Obstacle(20, 20, 4, 1));
+        env.addObstacle(new Obstacle(8, 20, 1, 4));
+        env.addObstacle(new Obstacle(11, 20, 1, 4));
+        env.addObstacle(new Obstacle(20, 20, 1, 4));
+        env.addObstacle(new Obstacle(23, 20, 1, 4));
+
+        // === BLOCCHI CENTRALI IN BASSO ===
+        env.addObstacle(new Obstacle(8, 27, 6, 1));
+        env.addObstacle(new Obstacle(18, 27, 6, 1));
+        env.addObstacle(new Obstacle(8, 24, 1, 4));
+        env.addObstacle(new Obstacle(13, 24, 1, 4));
+        env.addObstacle(new Obstacle(18, 24, 1, 4));
+        env.addObstacle(new Obstacle(23, 24, 1, 4));
+
+        // === BLOCCHI LATERALI BASSI ===
+        env.addObstacle(new Obstacle(2, 18, 5, 1));
+        env.addObstacle(new Obstacle(2, 22, 5, 1));
+        env.addObstacle(new Obstacle(2, 18, 1, 5));
+
+        env.addObstacle(new Obstacle(25, 18, 5, 1));
+        env.addObstacle(new Obstacle(25, 22, 5, 1));
+        env.addObstacle(new Obstacle(30, 18, 1, 5));
+        // Blocco centrale in basso
+        env.addObstacle(new Obstacle(10, 26, 12, 2));
+
+        let ga = new GameArea(32, 32, 20);
+        let player = new Player(20, 20, 5, 5, 1 * 20, 15 * 20, "green", ga.context, env);
+
+        ga.addPlayer(player);
+        let enemy = new Component(20, 20, 2, 2, 1 * 20, 1 * 20, "red", ga.context, null, player, env);
+        let enemy1 = new Component(20, 20, 2, 2, 30 * 20, 15 * 20, "red", ga.context, null, player, env);
+        let enemy2 = new Component(20, 20, 2, 2, 30 * 20, 30 * 20, "red", ga.context, null, player, env);
+        
+
+        ga.addComponent(enemy);
+        ga.addComponent(enemy1);    
+        ga.addComponent(enemy2);    
+  
+         for (let obstacle of env.obstacles) {
+            ga.addComponent(new Component(
+                obstacle.width * ga.pixelsPerState,
+                obstacle.height * ga.pixelsPerState,
+                0, 0,
+                obstacle.x * ga.pixelsPerState,
+                obstacle.y * ga.pixelsPerState,
+                "blue", ga.context
+            ));
+        }
+              
+    setInterval(() => {
+
+    if(!ga.gameOver){
+        score++;
+    }
+
+    document.getElementById("ui").innerText = "SCORE: " + score;
+
+    ga.updateGameArea();
+
+}, 20);
+
+    </script>
+</body>
+
+</html>
